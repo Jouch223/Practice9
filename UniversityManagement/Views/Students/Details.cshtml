@@ -1,0 +1,59 @@
+﻿@model UniversityManagement.Models.Student
+
+@{
+    ViewBag.Title = "Student Details";
+}
+
+<h2>Student Details</h2>
+
+<div>
+    <h4>Student Information</h4>
+    <hr />
+    <dl class="dl-horizontal">
+        <dt>
+            Student ID
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.ID)
+        </dd>
+
+        <dt>
+            Student Name
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.Name)
+        </dd>
+
+        <dt>
+            Address
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.Address)
+        </dd>
+
+        <dt>
+            Campus ID
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.CampusID)
+        </dd>
+
+        <dt>
+            Campus Name
+        </dt>
+        <dd>
+            @if (Model.Campus != null)
+            {
+                @Html.DisplayFor(model => model.Campus.Name)
+            }
+            else
+            {
+                <span class="text-muted">No campus assigned</span>
+            }
+        </dd>
+    </dl>
+</div>
+<p>
+    @Html.ActionLink("Edit", "Edit", new { id = Model.ID }) |
+    @Html.ActionLink("Back to List", "Index")
+</p>

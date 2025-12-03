@@ -1,0 +1,295 @@
+﻿@using PagedList.Mvc;
+@using PagedList;
+@model IPagedList<UniversityManagement.Models.Student>
+
+@{
+    ViewBag.Title = "Students";
+    var currentSort = ViewBag.CurrentSort as string;
+    var currentFilter = ViewBag.CurrentFilter as string;
+    var currentAddressFilter = ViewBag.CurrentAddressFilter as string;
+    var currentCampusID = ViewBag.CurrentCampusID as string;
+}
+
+<h2>Students</h2>
+
+<!-- Search and Filter Form using ViewBag -->
+@using (Html.BeginForm("Index", "Students", FormMethod.Get))
+{
+    <div class="form-horizontal">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">Search by Name:</label>
+                    @Html.TextBox("searchString", currentFilter, new { @class = "form-control", placeholder = "Enter student name" })
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">Filter by Address:</label>
+                    @Html.TextBox("addressFilter", currentAddressFilter, new { @class = "form-control", placeholder = "Enter address" })
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">Filter by Campus:</label>
+                    @Html.DropDownList("campusID", ViewBag.CampusID as SelectList, "All Campuses", new { @class = "form-control" })
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">&nbsp;</label>
+                    <div>
+                        <input type="submit" value="Search" class="btn btn-primary" />
+                        @Html.ActionLink("Advanced Search", "Search", null, new { @class = "btn btn-default" })
+                        @Html.ActionLink("Create New", "Create", null, new { @class = "btn btn-success" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Hidden fields for maintaining sort state -->
+        <input type="hidden" name="sortOrder" value="@currentSort" />
+    </div>
+}
+
+<!-- Students Table -->
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>
+                    @Html.ActionLink("ID", "Index", new
+                    {
+                        sortOrder = ViewBag.IDSortParam,
+                        searchString = currentFilter,
+                        addressFilter = currentAddressFilter,
+                        campusID = currentCampusID,
+                        page = 1
+                    })
+                    @if (currentSort == "ID")
+                    {
+                        <span class="glyphicon glyphicon-arrow-up"></span>
+                    }
+                    @if (currentSort == "id_desc")
+                    {
+                        <span class="glyphicon glyphicon-arrow-down"></span>
+                    }
+                    @if (string.IsNullOrEmpty(currentSort) || currentSort == "ID")
+                    {
+                        <span class="glyphicon glyphicon-arrow-up"></span>
+                    }
+                </th>
+                <th>
+                    @Html.ActionLink("Student Name", "Index", new
+                    {
+                        sortOrder = ViewBag.NameSortParam,
+                        searchString = currentFilter,
+                        addressFilter = currentAddressFilter,
+                        campusID = currentCampusID,
+                        page = 1
+                    })
+                    @if (currentSort == "name")
+                    {
+                        <span class="glyphicon glyphicon-arrow-up"></span>
+                    }
+                    @if (currentSort == "name_desc")
+                    {
+                        <span class="glyphicon glyphicon-arrow-down"></span>
+                    }
+                </th>
+                <th>
+                    @Html.ActionLink("Address", "Index", new
+                    {
+                        sortOrder = ViewBag.AddressSortParam,
+                        searchString = currentFilter,
+                        addressFilter = currentAddressFilter,
+                        campusID = currentCampusID,
+                        page = 1
+                    })
+                    @if (currentSort == "Address")
+                    {
+                        <span class="glyphicon glyphicon-arrow-up"></span>
+                    }
+                    @if (currentSort == "address_desc")
+                    {
+                        <span class="glyphicon glyphicon-arrow-down"></span>
+                    }
+                </th>
+                <th>
+                    @Html.ActionLink("Enrollment Date", "Index", new
+                    {
+                        sortOrder = ViewBag.DateSortParam,
+                        searchString = currentFilter,
+                        addressFilter = currentAddressFilter,
+                        campusID = currentCampusID,
+                        page = 1
+                    })
+                    @if (currentSort == "Date")
+                    {
+                        <span class="glyphicon glyphicon-arrow-up"></span>
+                    }
+                    @if (currentSort == "date_desc")
+                    {
+                        <span class="glyphicon glyphicon-arrow-down"></span>
+                    }
+                </th>
+                <th>
+                    @Html.ActionLink("Campus", "Index", new
+                    {
+                        sortOrder = ViewBag.CampusSortParam,
+                        searchString = currentFilter,
+                        addressFilter = currentAddressFilter,
+                        campusID = currentCampusID,
+                        page = 1
+                    })
+                    @if (currentSort == "Campus")
+                    {
+                        <span class="glyphicon glyphicon-arrow-up"></span>
+                    }
+                    @if (currentSort == "campus_desc")
+                    {
+                        <span class="glyphicon glyphicon-arrow-down"></span>
+                    }
+                </th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@Html.DisplayFor(modelItem => item.ID)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Name)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Address)</td>
+                    <td>@item.EnrollmentDate.ToString("yyyy-MM-dd")</td>
+                    <td>
+                        @if (item.Campus != null)
+                        {
+                            @Html.DisplayFor(modelItem => item.Campus.Name)
+                        }
+                        else
+                        {
+                            <span class="text-muted">Not assigned</span>
+                        }
+                    </td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            @Html.ActionLink("Edit", "Edit", new { id = item.ID }, new { @class = "btn btn-sm btn-warning" })
+                            @Html.ActionLink("Details", "Details", new { id = item.ID }, new { @class = "btn btn-sm btn-info" })
+                            @Html.ActionLink("Delete", "Delete", new { id = item.ID }, new { @class = "btn btn-sm btn-danger" })
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- Paging Information -->
+<div class="row">
+    <div class="col-md-6">
+        <p class="text-muted">
+            Showing @(Model.FirstItemOnPage) to @(Model.LastItemOnPage) of @(Model.TotalItemCount) students
+        </p>
+    </div>
+    <div class="col-md-6 text-right">
+        Page @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) of @Model.PageCount
+    </div>
+</div>
+
+<!-- Paging Control -->
+<div class="pagination-container text-center">
+    @Html.PagedListPager(Model, page => Url.Action("Index",
+    new
+    {
+        page,
+        sortOrder = currentSort,
+        searchString = currentFilter,
+        addressFilter = currentAddressFilter,
+        campusID = currentCampusID
+    }),
+    new PagedListRenderOptions
+    {
+        DisplayLinkToFirstPage = PagedListDisplayMode.IfNeeded,
+        DisplayLinkToLastPage = PagedListDisplayMode.IfNeeded,
+        DisplayLinkToPreviousPage = PagedListDisplayMode.Always,
+        DisplayLinkToNextPage = PagedListDisplayMode.Always,
+        DisplayPageCountAndCurrentLocation = false,
+        MaximumPageNumbersToDisplay = 5,
+        DisplayEllipsesWhenNotShowingAllPageNumbers = true,
+        LinkToFirstPageFormat = "First",
+        LinkToPreviousPageFormat = "Previous",
+        LinkToNextPageFormat = "Next",
+        LinkToLastPageFormat = "Last",
+        UlElementClasses = new[] { "pagination" }
+    })
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center">
+        <p>No students found matching your criteria.</p>
+    </div>
+}
+
+<style>
+    .pagination-container {
+        margin-top: 20px;
+        margin-bottom: 20px;
+    }
+
+    .table th {
+        background-color: #f8f9fa;
+        cursor: pointer;
+    }
+
+        .table th a {
+            text-decoration: none;
+            color: #495057;
+            display: inline-block;
+        }
+
+        .table th:hover {
+            background-color: #e9ecef;
+        }
+
+    .glyphicon {
+        margin-left: 5px;
+        font-size: 12px;
+    }
+
+    .pagination {
+        display: inline-flex;
+        padding-left: 0;
+        list-style: none;
+        border-radius: 0.25rem;
+    }
+
+        .pagination li {
+            margin: 0 2px;
+        }
+
+            .pagination li a {
+                position: relative;
+                display: block;
+                padding: 0.5rem 0.75rem;
+                margin-left: -1px;
+                line-height: 1.25;
+                color: #007bff;
+                background-color: #fff;
+                border: 1px solid #dee2e6;
+                text-decoration: none;
+            }
+
+            .pagination li.active a {
+                z-index: 1;
+                color: #fff;
+                background-color: #007bff;
+                border-color: #007bff;
+            }
+
+            .pagination li a:hover {
+                color: #0056b3;
+                background-color: #e9ecef;
+                border-color: #dee2e6;
+            }
+</style>

@@ -1,0 +1,106 @@
+@model UniversityManagement.Models.StudentSearchViewModel
+
+@{
+    ViewBag.Title = "Advanced Student Search";
+}
+
+<h2>Advanced Student Search</h2>
+
+<!-- Advanced Search Form using ViewModel -->
+@using (Html.BeginForm("Search", "Students", FormMethod.Get))
+{
+    <div class="form-horizontal">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.SearchString, htmlAttributes: new { @class = "control-label col-md-4" })
+                    <div class="col-md-8">
+                        @Html.EditorFor(model => model.SearchString, new { htmlAttributes = new { @class = "form-control", placeholder = "Search by student name" } })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.AddressFilter, htmlAttributes: new { @class = "control-label col-md-4" })
+                    <div class="col-md-8">
+                        @Html.EditorFor(model => model.AddressFilter, new { htmlAttributes = new { @class = "form-control", placeholder = "Filter by address" } })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.CampusID, htmlAttributes: new { @class = "control-label col-md-4" })
+                    <div class="col-md-8">
+                        @Html.DropDownListFor(model => model.CampusID, Model.Campuses, "All Campuses", new { @class = "form-control" })
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.EnrollmentDateFrom, htmlAttributes: new { @class = "control-label col-md-4" })
+                    <div class="col-md-8">
+                        @Html.EditorFor(model => model.EnrollmentDateFrom, new { htmlAttributes = new { @class = "form-control", type = "date" } })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.EnrollmentDateTo, htmlAttributes: new { @class = "control-label col-md-4" })
+                    <div class="col-md-8">
+                        @Html.EditorFor(model => model.EnrollmentDateTo, new { htmlAttributes = new { @class = "form-control", type = "date" } })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="col-md-offset-4 col-md-8">
+                        <input type="submit" value="Search" class="btn btn-primary" />
+                        @Html.ActionLink("Back to Simple Search", "Index", null, new { @class = "btn btn-default" })
+                        @Html.ActionLink("Clear", "Search", null, new { @class = "btn btn-default" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<hr />
+
+<!-- Search Results -->
+<h4>Search Results (@Model.Students.Count students found)</h4>
+
+@if (Model.Students.Any())
+{
+    <table class="table table-striped table-bordered">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Student Name</th>
+                <th>Address</th>
+                <th>Enrollment Date</th>
+                <th>Campus</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var student in Model.Students)
+            {
+                <tr>
+                    <td>@student.ID</td>
+                    <td>@student.Name</td>
+                    <td>@student.Address</td>
+                    <td>@student.EnrollmentDate.ToString("yyyy-MM-dd")</td>
+                    <td>@student.Campus.Name</td>
+                    <td>
+                        @Html.ActionLink("Edit", "Edit", new { id = student.ID }, new { @class = "btn btn-xs btn-warning" })
+                        @Html.ActionLink("Details", "Details", new { id = student.ID }, new { @class = "btn btn-xs btn-info" })
+                        @Html.ActionLink("Delete", "Delete", new { id = student.ID }, new { @class = "btn btn-xs btn-danger" })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div class="alert alert-warning">
+        <p>No students found matching your search criteria.</p>
+    </div>
+}
